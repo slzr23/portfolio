@@ -1,44 +1,61 @@
-# vCard - Personal portfolio
+# Portfolio — Jules GUILLAUME
 
-![GitHub repo size](https://img.shields.io/github/repo-size/codewithsadee/vcard-personal-portfolio)
-![GitHub stars](https://img.shields.io/github/stars/codewithsadee/vcard-personal-portfolio?style=social)
-![GitHub forks](https://img.shields.io/github/forks/codewithsadee/vcard-personal-portfolio?style=social)
-[![Twitter Follow](https://img.shields.io/twitter/follow/codewithsadee_?style=social)](https://twitter.com/intent/follow?screen_name=codewithsadee_)
-[![YouTube Video Views](https://img.shields.io/youtube/views/SoxmIlgf2zM?style=social)](https://youtu.be/SoxmIlgf2zM)
+Site portfolio personnel, responsive, disponible en français et en anglais.
+Développé en HTML, CSS et JavaScript, sans dépendance ni framework.
 
-vCard is a fully responsive personal portfolio website, responsive for all devices, built using HTML, CSS, and JavaScript.
+![Aperçu desktop](./website-demo-image/desktop.png "Aperçu desktop")
+![Aperçu mobile](./website-demo-image/mobile.png "Aperçu mobile")
 
-## Demo
+## Contenu
 
-![vCard Desktop Demo](./website-demo-image/desktop.png "Desktop Demo")
-![vCard Mobile Demo](./website-demo-image/mobile.png "Mobile Demo")
+- **À propos** — présentation et domaines d'intervention
+- **CV** — parcours académique, expériences et compétences (CV téléchargeable en PDF)
+- **Portfolio** — projets personnels et scolaires
+- **Blog**
+- **Contact** — formulaire et coordonnées
 
-## Prerequisites
+## Structure
 
-Before you begin, ensure you have met the following requirements:
-
-* [Git](https://git-scm.com/downloads "Download Git") must be installed on your operating system.
-
-## Installing vCard
-
-To install **vCard**, follow these steps:
-
-Linux and macOS:
-
-```bash
-sudo git clone https://github.com/codewithsadee/vcard-personal-portfolio.git
+```
+index.html          Version anglaise
+index_fr.html       Version française
+assets/
+  css/style.css     Feuille de style
+  js/script.js      Navigation, filtres portfolio, modales
+  images/           Visuels, icônes et CV PDF
 ```
 
-Windows:
+Le sélecteur `FR / EN` de la barre latérale bascule entre `index_fr.html` et `index.html`.
+
+## Lancer le site en local
+
+Aucune étape de build. Cloner le dépôt et ouvrir le fichier HTML :
 
 ```bash
-git clone https://github.com/codewithsadee/vcard-personal-portfolio.git
+git clone git@github.com:slzr23/portfolio.git
+cd portfolio
+xdg-open index_fr.html    # Linux — ou : open index_fr.html (macOS)
 ```
+
+Pour un rendu identique à la production (chemins relatifs, chargement des polices), servir le dossier via un serveur local :
+
+```bash
+python3 -m http.server 8000
+```
+
+Puis ouvrir <http://localhost:8000/index_fr.html>.
 
 ## Contact
 
-If you want to contact me you can reach me at [Twitter](https://www.twitter.com/codewithsadee).
+- Email — [slzr.tech@gmail.com](mailto:slzr.tech@gmail.com)
+- LinkedIn — [jules-guillaume](https://www.linkedin.com/in/jules-guillaume-5b1b16242/)
+- GitHub — [@slzr23](https://github.com/slzr23)
 
-## License
+## Crédits
 
-MIT
+Basé sur le thème [vCard Personal Portfolio](https://github.com/codewithsadee/vcard-personal-portfolio)
+de [codewithsadee](https://github.com/codewithsadee), distribué sous licence MIT.
+
+## Licence
+
+Distribué sous licence MIT — voir [LICENSE.txt](./LICENSE.txt).
