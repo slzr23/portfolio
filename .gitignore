@@ -1,12 +1,4 @@
-# Claude Code local settings
-.claude/settings.local.json
-
-# OS
+node_modules/
+dist/
+.astro/
 .DS_Store
-Thumbs.db
-desktop.ini
-
-# Éditeurs
-.vscode/
-.idea/
-*.swp

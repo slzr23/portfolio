@@ -1,0 +1,62 @@
+---
+// Realm of Eldoria: five services, one database each, monitoring on the side.
+const services = [
+  { name: 'auth', port: 8081, mine: false },
+  { name: 'player', port: 8082, mine: false },
+  { name: 'monsters', port: 8083, mine: false },
+  { name: 'invocation', port: 8084, mine: true },
+  { name: 'fight', port: 8085, mine: true },
+];
+const x0 = 40;
+const w = 118;
+const gap = 18;
+const sx = (i: number) => x0 + i * (w + gap);
+---
+<svg class="dg" viewBox="0 0 860 470" role="img" aria-labelledby="el-t">
+  <title id="el-t">The React front end calls five Spring Boot services, each with its own MongoDB database. Invocation and fight call the monsters service. Prometheus and Grafana monitor everything.</title>
+  <defs>
+    <marker id="el-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fill-ink" /></marker>
+    <marker id="el-as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fill-sig" /></marker>
+  </defs>
+
+  <!-- Front end -->
+  <rect class="box" x={x0} y="24" width={sx(4) + w - x0} height="56" />
+  <text x={x0 + 18} y="50" class="t-lg">React front end</text>
+  <text x={x0 + 18} y="68" class="t-mute">Vite, React Router, Zustand. Replays fights turn by turn</text>
+
+  {services.map((s, i) => (
+    <g>
+      <line class="ln" x1={sx(i) + w / 2} y1="80" x2={sx(i) + w / 2} y2="140" marker-end="url(#el-a)" />
+      <rect class={s.mine ? 'box-sig' : 'box'} x={sx(i)} y="146" width={w} height="70" />
+      <text x={sx(i) + 14} y="174" class={`t-lg ${s.mine ? 't-on-sig' : ''}`}>{s.name}</text>
+      <text x={sx(i) + 14} y="196" class={s.mine ? 't-on-sig' : 't-mute'}>:{s.port}</text>
+      <line class="ln-mute" x1={sx(i) + w / 2} y1="216" x2={sx(i) + w / 2} y2="330" />
+      <!-- MongoDB cylinder -->
+      <g transform={`translate(${sx(i) + w / 2 - 50} 330)`}>
+        <path class="box" d="M0 10 V58 A50 10 0 0 0 100 58 V10" />
+        <ellipse class="box" cx="50" cy="10" rx="50" ry="10" />
+        <text x="50" y="46" text-anchor="middle" class="t-mute">{s.name}_db</text>
+      </g>
+    </g>
+  ))}
+
+  <!-- Inter-service calls to monsters -->
+  <path class="ln-sig" d={`M${sx(3) + 30} 216 C ${sx(3) + 30} 280, ${sx(2) + 90} 280, ${sx(2) + 90} 222`} marker-end="url(#el-as)" />
+  <path class="ln-sig" d={`M${sx(4) + 30} 216 C ${sx(4) + 30} 300, ${sx(2) + 70} 300, ${sx(2) + 70} 222`} marker-end="url(#el-as)" />
+  <text x={sx(2) + 70} y="312" class="t-sig">HTTP</text>
+
+  <!-- Monitoring -->
+  <g transform="translate(730 146)">
+    <rect class="box-2" x="0" y="0" width="100" height="160" />
+    <text x="14" y="28" class="t-lg">Prometheus</text>
+    <path class="ln" d="M50 44 V96" marker-end="url(#el-a)" />
+    <text x="14" y="126" class="t-lg">Grafana</text>
+    <text x="14" y="146" class="t-mute">dashboards</text>
+  </g>
+
+  <!-- Legend -->
+  <rect class="box-sig" x="730" y="350" width="14" height="14" />
+  <text x="752" y="362">my main work</text>
+  <text x="730" y="392" class="t-mute">one Docker Compose</text>
+  <text x="730" y="410" class="t-mute">command starts it all</text>
+</svg>

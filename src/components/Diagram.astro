@@ -1,0 +1,13 @@
+---
+import Rag from './diagrams/Rag.astro';
+import Floor from './diagrams/Floor.astro';
+import Eldoria from './diagrams/Eldoria.astro';
+import Brain from './diagrams/Brain.astro';
+import type { DiagramName } from '../data/projects';
+
+interface Props { name: DiagramName }
+const { name } = Astro.props;
+const map = { rag: Rag, floor: Floor, eldoria: Eldoria, brain: Brain };
+const C = map[name];
+---
+<C />

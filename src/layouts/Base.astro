@@ -1,0 +1,185 @@
+---
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; image?: string }
+const {
+  title = 'Jules Guillaume, systems and AI engineering student',
+  description = 'Apprentice systems architect at Airbus Defence and Space and engineering student at IMT Nord Europe. Looking for a 10 to 15 week AI or data internship abroad, summer 2027.',
+  image = '/img/og.png',
+} = Astro.props;
+const site = Astro.site ?? new URL('https://slzr.alwaysdata.net');
+const canonical = new URL(Astro.url.pathname, site);
+const path = Astro.url.pathname;
+const onHome = path === '/' || path === '';
+const home = (hash: string) => (onHome ? hash : `/${hash}`);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#e6e7e2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Restore the motion preference before first paint.
+      try {
+        const m = localStorage.getItem('motion');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (m === 'off' || (m === null && reduce)) document.documentElement.classList.add('motion-off');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" data-nav>
+      <a class="nav__logo" href="/" aria-label="SLZR, home">SLZR<sup>®</sup></a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href={home('#work')}>Work</a></li>
+          <li><a href={home('#about')}>About</a></li>
+          <li><a href={home('#contact')}>Contact</a></li>
+          <li><a href="/cv/Jules_Guillaume_CV.pdf" download>CV</a></li>
+        </ul>
+      </nav>
+      <button class="motion" type="button" data-motion aria-pressed="true">
+        <span class="motion__label">Motion</span>
+        <span class="motion__track" aria-hidden="true"><span></span></span>
+      </button>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="foot__row">
+        <span>SLZR<sup>®</sup> {new Date().getFullYear()}</span>
+        <span class="mono"><span data-clock>Paris</span></span>
+        <span class="foot__links">
+          <a class="link" href="mailto:jules.guillaume@etu.imt-nord-europe.fr">Email</a>
+          <a class="link" href="https://github.com/slzr23" rel="me">GitHub</a>
+          <a class="link" href="https://www.linkedin.com/in/jules-guillaume-profile/" rel="me">LinkedIn</a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      import Lenis from 'lenis';
+      import { gsap } from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      gsap.registerPlugin(ScrollTrigger);
+
+      const root = document.documentElement;
+      const motionOn = () => !root.classList.contains('motion-off');
+
+      // Smooth scroll, only when motion is on.
+      let lenis: Lenis | null = null;
+      const startLenis = () => {
+        if (lenis || !motionOn()) return;
+        lenis = new Lenis({ lerp: 0.12 });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis?.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+      };
+      startLenis();
+      (window as any).__lenis = () => lenis;
+
+      // Motion toggle
+      const btn = document.querySelector<HTMLButtonElement>('[data-motion]');
+      const sync = () => btn?.setAttribute('aria-pressed', String(motionOn()));
+      sync();
+      btn?.addEventListener('click', () => {
+        root.classList.toggle('motion-off');
+        try { localStorage.setItem('motion', motionOn() ? 'on' : 'off'); } catch (e) {}
+        sync();
+        if (motionOn()) startLenis();
+        else if (lenis) { lenis.destroy(); lenis = null; }
+        window.dispatchEvent(new CustomEvent('motionchange', { detail: motionOn() }));
+      });
+
+      // Nav: solid background once the page has scrolled
+      const nav = document.querySelector('[data-nav]');
+      const onScroll = () => nav?.classList.toggle('is-scrolled', window.scrollY > 40);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // In-page anchors go through Lenis when it runs
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a[href*="#"]') as HTMLAnchorElement | null;
+        if (!a || a.pathname !== location.pathname) return;
+        const el = document.querySelector(a.hash);
+        if (!el) return;
+        e.preventDefault();
+        if (lenis) lenis.scrollTo(el as HTMLElement, { offset: 0 });
+        else el.scrollIntoView();
+        history.replaceState(null, '', a.hash);
+      });
+
+      // Paris clock
+      const clocks = document.querySelectorAll('[data-clock]');
+      const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+      const tick = () => clocks.forEach((c) => (c.textContent = `Paris ${fmt.format(new Date())}`));
+      tick();
+      setInterval(tick, 15000);
+    </script>
+
+    <style>
+      .nav {
+        position: fixed; inset: 0 0 auto 0; z-index: 50;
+        display: flex; align-items: center; gap: clamp(16px, 3vw, 40px);
+        padding: 18px var(--gutter);
+        transition: background-color 0.3s, backdrop-filter 0.3s;
+      }
+      .nav.is-scrolled {
+        background: color-mix(in srgb, var(--paper) 82%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .nav__logo {
+        text-decoration: none; font-weight: 760; font-stretch: 125%;
+        font-size: 1.0625rem; letter-spacing: 0.02em; margin-right: auto;
+      }
+      .nav__logo sup { font-size: 0.55em; font-weight: 500; margin-left: 1px; }
+      .nav ul { display: flex; gap: clamp(14px, 2.4vw, 34px); margin: 0; padding: 0; list-style: none; }
+      .nav ul a { text-decoration: none; font-size: 0.9375rem; }
+      .nav ul a:hover { color: var(--signal); }
+      .motion {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: none; border: 0; padding: 4px 0; cursor: pointer;
+        font: inherit; font-size: 0.9375rem; color: inherit;
+      }
+      .motion__track {
+        width: 30px; height: 16px; border-radius: 99px; border: 1px solid var(--ink);
+        position: relative;
+      }
+      .motion__track span {
+        position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%;
+        background: var(--ink); transition: transform 0.25s var(--ease), background-color 0.25s;
+      }
+      .motion[aria-pressed='true'] .motion__track span { transform: translateX(14px); background: var(--signal); }
+      @media (max-width: 640px) {
+        .nav { gap: 14px; }
+        .nav ul li:nth-child(3) { display: none; }
+        .motion__label { display: none; }
+      }
+
+      .foot { padding: 28px var(--gutter) 32px; border-top: 1px solid var(--rule); }
+      .foot__row {
+        display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: baseline;
+        justify-content: space-between; font-size: 0.9375rem;
+      }
+      .foot__row sup { font-size: 0.55em; }
+      .foot__links { display: flex; gap: 22px; }
+    </style>
+  </body>
+</html>

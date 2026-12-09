@@ -1,0 +1,490 @@
+---
+import Base from '../layouts/Base.astro';
+import SignalField from '../components/SignalField.astro';
+import MediaBlock from '../components/MediaBlock.astro';
+import { featured, archive } from '../data/projects';
+import { about, path, capabilities, portrait, email } from '../data/profile';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const intro =
+  'I build AI tools for engineers who work on mission-critical networks, and products that people actually download. Next summer, I want to do that abroad.';
+---
+<Base>
+  <!-- Hero -->
+  <section class="hero" aria-label="Introduction">
+    <SignalField />
+    <h1 class="hero__name">
+      <span class="hero__first">Jules</span>
+      <span class="hero__last">Guillaume</span>
+    </h1>
+    <div class="hero__foot">
+      <p class="hero__role">Systems architect apprentice at Airbus Defence and Space<br />Engineering student at IMT Nord Europe</p>
+      <p class="hero__hint">Move to transmit. Click to push to talk.</p>
+      <a class="hero__scroll" href="#intro">Scroll</a>
+    </div>
+  </section>
+
+  <!-- Statement that fills in as you scroll -->
+  <section id="intro" class="intro wrap">
+    <p class="intro__text" data-fill>
+      {intro.split(' ').map((w) => <span>{w} </span>)}
+    </p>
+    <p class="intro__avail">
+      Available for 10 to 15 weeks between June and late September 2027, start date flexible. The internship is required by my
+      degree, and my school provides the agreement.
+    </p>
+  </section>
+
+  <!-- Selected work -->
+  <section id="work" class="work" data-work aria-label="Selected work">
+    <div class="work__pin" data-pin>
+      <header class="work__head wrap">
+        <h2>Selected work</h2>
+        <span class="mono" aria-hidden="true"><span data-count>01</span> / {pad(featured.length)}</span>
+      </header>
+      <div class="work__stage wrap" data-stage>
+        {featured.map((p, i) => (
+          <article class:list={['slide', i === 0 && 'is-active']} data-slide={i} aria-labelledby={`slide-${p.slug}`}>
+            <div class="slide__text">
+              <h3 class="slide__title" id={`slide-${p.slug}`}>{p.title}</h3>
+              <p class="slide__meta"><span>{p.kind}</span><span class="mono">{p.year}</span></p>
+              <p class="slide__summary">{p.summary}</p>
+              {p.metric && (
+                <p class="slide__metric"><strong>{p.metric.value}</strong><span>{p.metric.label}</span></p>
+              )}
+              <a class="slide__cta link" href={`/work/${p.slug}/`}>Read the case study</a>
+            </div>
+            <a class:list={['slide__media', `panel--${p.coverPanel ?? 'paper'}`]} href={`/work/${p.slug}/`} tabindex="-1" aria-hidden="true">
+              <MediaBlock media={p.cover} eager={i < 2} showCaption={false} fill />
+              <span class="slide__scan"></span>
+            </a>
+          </article>
+        ))}
+      </div>
+      <ol class="work__index wrap" aria-label="Projects">
+        {featured.map((p, i) => (
+          <li>
+            <button type="button" data-goto={i} class:list={[i === 0 && 'is-active']}>
+              <span class="bar"><span data-bar={i}></span></span>
+              <span class="mono">{pad(i + 1)}</span>
+              <span class="label">{p.title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- More work -->
+  <section class="more wrap" aria-labelledby="more-title">
+    <h2 id="more-title">More work</h2>
+    <ul class="rows">
+      {archive.map((p) => (
+        <li>
+          <a class="row" href={`/work/${p.slug}/`} data-preview={p.cover.kind === 'img' ? p.cover.src : undefined}>
+            <span class="row__title">{p.title}</span>
+            <span class="row__kind">{p.kind}</span>
+            <span class="row__stack">{p.stack.slice(0, 3).join(', ')}</span>
+            <span class="row__year mono">{p.year}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="preview" data-preview-box aria-hidden="true"><img alt="" /></div>
+  </section>
+
+  <!-- What I do -->
+  <section class="cap wrap" aria-labelledby="cap-title">
+    <h2 id="cap-title" class="cap__title">What I work on</h2>
+    {capabilities.map((c) => (
+      <div class="cap__item">
+        <h3 class="cap__name">{c.name}</h3>
+        <div>
+          <p class="cap__line">{c.line}</p>
+          <ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <!-- About -->
+  <section id="about" class="about wrap" aria-labelledby="about-title">
+    <div class="about__lead">
+      <h2 id="about-title">About</h2>
+      {portrait && <img class="about__portrait" src={portrait} alt="Portrait of Jules Guillaume" loading="lazy" />}
+      <p class="about__note">
+        A word on Airbus: I am not leaving. My degree requires an internship abroad that Airbus cannot host, so my
+        apprenticeship pauses for the summer and resumes right after.
+      </p>
+    </div>
+    <dl class="facts">
+      {about.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd set:html={f.value} />
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="path wrap" aria-labelledby="path-title">
+    <h2 id="path-title">Path</h2>
+    <ol class="path__list">
+      {path.map((p) => (
+        <li>
+          <span class="mono path__when">{p.when}</span>
+          <span class="path__where">{p.where}</span>
+          <span class="path__what">{p.what}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="contact wrap" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="contact__big">Hiring for summer 2027? Let’s talk.</h2>
+    <a class="contact__mail" href={`mailto:${email}`}>{email}</a>
+    <div class="contact__links">
+      <a class="btn btn--solid" href="/cv/Jules_Guillaume_CV.pdf" download>Download my CV</a>
+      <a class="btn" href="https://www.linkedin.com/in/jules-guillaume-profile/">LinkedIn</a>
+      <a class="btn" href="https://github.com/slzr23">GitHub</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 var(--gutter);
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  .hero__name {
+    position: relative;
+    pointer-events: none;
+    font-weight: 260;
+    font-stretch: 125%;
+    text-transform: uppercase;
+    font-size: min(12.6vw, 24vh);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero__last { align-self: flex-end; }
+  .hero__foot {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 26px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 20px;
+    font-size: 0.875rem;
+    pointer-events: none;
+  }
+  .hero__foot a { pointer-events: auto; }
+  .hero__role { margin: 0; }
+  .hero__hint { margin: 0; color: var(--graphite); text-align: center; }
+  .hero__scroll { justify-self: end; text-decoration: none; }
+  .hero__scroll::after { content: ' ↓'; }
+  @media (max-width: 720px) {
+    .hero__foot { grid-template-columns: 1fr auto; }
+    .hero__hint { display: none; }
+    .hero__name { font-size: 11.6vw; }
+  }
+
+  /* Intro */
+  .intro { padding-block: clamp(120px, 22vh, 240px) clamp(80px, 14vh, 160px); }
+  .intro__text {
+    max-width: 22ch;
+    font-size: clamp(2rem, 1rem + 3.8vw, 4.75rem);
+    line-height: 1.04;
+    font-weight: 560;
+    letter-spacing: -0.025em;
+    margin: 0 0 48px;
+  }
+  .intro__text span { color: color-mix(in srgb, var(--ink) 18%, var(--paper)); transition: color 0.35s; }
+  .intro__text span.on { color: var(--ink); }
+  :global(html.motion-off) .intro__text span { color: var(--ink); }
+  .intro__avail { margin-left: auto; max-width: 42ch; font-size: var(--t-lead); line-height: 1.4; color: var(--graphite); }
+
+  /* Work showcase */
+  .work { position: relative; }
+  .work__pin { height: 100svh; min-height: 640px; display: flex; flex-direction: column; padding-top: 78px; }
+  .work__head { display: flex; justify-content: space-between; align-items: baseline; }
+  .work__head h2 { font-size: 0.9375rem; font-weight: 500; }
+  .work__stage { position: relative; flex: 1; min-height: 0; margin-block: 16px; }
+  .slide {
+    position: absolute;
+    inset: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(300px, 5fr) 7fr;
+    gap: clamp(24px, 4vw, 72px);
+    align-items: center;
+    visibility: hidden;
+  }
+  .slide.is-active { visibility: visible; }
+  .slide__title {
+    font-weight: 300;
+    font-stretch: 125%;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 0.6rem + 3.3vw, 4.5rem);
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+    hyphens: manual;
+  }
+  .slide__meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--graphite); font-size: 0.9375rem; margin-bottom: 18px; }
+  .slide__summary { font-size: 1.125rem; line-height: 1.5; max-width: 44ch; }
+  .slide__metric { display: flex; align-items: baseline; gap: 14px; margin: 26px 0; }
+  .slide__metric strong { font-size: clamp(2rem, 1.2rem + 2vw, 3.25rem); font-weight: 640; letter-spacing: -0.02em; color: var(--signal); line-height: 1; }
+  .slide__metric span { color: var(--graphite); max-width: 22ch; font-size: 0.9375rem; line-height: 1.35; }
+  .slide__cta { font-size: 0.9375rem; }
+  .slide__media {
+    position: relative;
+    display: block;
+    height: 100%;
+    max-height: calc(100svh - 230px);
+    overflow: hidden;
+  }
+  .slide__media :global(.dg) { max-height: 100%; }
+  .panel--paper :global(.mb__frame) { background: var(--paper-2); padding: clamp(18px, 3vw, 44px); }
+  .panel--ink :global(.mb__frame) { background: var(--ink); padding: clamp(18px, 3vw, 44px); }
+  .panel--none :global(.mb__frame) { padding: 0; background: var(--ink); }
+
+  /* Slide transitions */
+  .slide__text > * { opacity: 0; transform: translateY(24px); transition: opacity 0.5s var(--ease), transform 0.7s var(--ease); }
+  .slide.is-active .slide__text > * { opacity: 1; transform: none; }
+  .slide.is-active .slide__text > :nth-child(2) { transition-delay: 0.06s; }
+  .slide.is-active .slide__text > :nth-child(3) { transition-delay: 0.1s; }
+  .slide.is-active .slide__text > :nth-child(4) { transition-delay: 0.14s; }
+  .slide.is-active .slide__text > :nth-child(5) { transition-delay: 0.18s; }
+  .slide__media { clip-path: inset(100% 0 0 0); transition: clip-path 0.9s var(--ease); }
+  .slide.is-active .slide__media { clip-path: inset(0 0 0 0); }
+  .slide__scan {
+    position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--signal);
+    transform: translateY(100vh); opacity: 0;
+  }
+  .slide.is-active .slide__scan { animation: scan 0.9s var(--ease); }
+  @keyframes scan {
+    0% { transform: translateY(calc(100svh - 230px)); opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(0); opacity: 0; }
+  }
+
+  .work__index {
+    list-style: none; margin: 0; padding-bottom: 22px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+  }
+  .work__index button {
+    width: 100%; background: none; border: 0; padding: 0; cursor: pointer; color: var(--graphite);
+    font: inherit; font-size: 0.8125rem; text-align: left; display: flex; flex-wrap: wrap; gap: 4px 10px;
+  }
+  .work__index button.is-active, .work__index button:hover { color: var(--ink); }
+  .work__index .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bar { display: block; width: 100%; height: 1px; background: var(--rule); margin-bottom: 8px; position: relative; }
+  .bar span { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+
+  /* Static layout: small screens, or motion turned off */
+  @media (max-width: 900px) {
+    .work__pin { height: auto; min-height: 0; }
+    .work__stage { margin: 0; }
+    .slide { position: relative; inset: auto; visibility: visible; grid-template-columns: 1fr; padding-block: 36px 56px; border-bottom: 1px solid var(--rule); }
+    .slide__media { order: -1; height: auto; max-height: none; clip-path: none; aspect-ratio: 4 / 3; }
+    .slide__text > * { opacity: 1; transform: none; }
+    .slide__scan, .work__index { display: none; }
+  }
+  :global(html.motion-off) .work__pin { height: auto; min-height: 0; }
+  :global(html.motion-off) .slide { position: relative; inset: auto; visibility: visible; padding-block: 48px; border-bottom: 1px solid var(--rule); }
+  :global(html.motion-off) .slide__media { clip-path: none; height: 62vh; }
+  :global(html.motion-off) .slide__text > * { opacity: 1; transform: none; }
+  :global(html.motion-off) .work__index { display: none; }
+
+  /* More work */
+  .more { padding-block: clamp(100px, 16vh, 180px) 40px; position: relative; }
+  .more h2, .path h2, .about h2, .cap__title { font-size: 0.9375rem; font-weight: 500; margin-bottom: 28px; }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .row {
+    display: grid; grid-template-columns: 3fr 4fr 3fr 1fr; gap: 20px; align-items: baseline;
+    padding: 22px 0; border-bottom: 1px solid var(--rule); text-decoration: none;
+    transition: padding 0.35s var(--ease), color 0.2s;
+  }
+  .row:hover { padding-left: 14px; color: var(--signal); }
+  .row__title { font-size: clamp(1.375rem, 1rem + 1.4vw, 2.25rem); font-weight: 300; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+  .row__kind, .row__stack { color: var(--graphite); font-size: 0.9375rem; }
+  .row__year { text-align: right; }
+  @media (max-width: 800px) {
+    .row { grid-template-columns: 1fr auto; }
+    .row__kind { grid-column: 1 / -1; order: 3; }
+    .row__stack { display: none; }
+  }
+  .preview {
+    position: fixed; top: 0; left: 0; z-index: 40; width: 300px; aspect-ratio: 4 / 3;
+    pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(0.9);
+    transition: opacity 0.25s, transform 0.35s var(--ease);
+    background: var(--paper-2); overflow: hidden;
+  }
+  .preview.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .preview img { width: 100%; height: 100%; object-fit: cover; }
+  @media (hover: none) { .preview { display: none; } }
+
+  /* Capabilities */
+  .cap { padding-block: clamp(90px, 14vh, 160px); }
+  .cap__item {
+    display: grid; grid-template-columns: minmax(160px, 3fr) 9fr; gap: 24px;
+    padding: 34px 0 40px; border-top: 1px solid var(--rule);
+  }
+  .cap__name { font-size: 0.9375rem; font-weight: 500; padding-top: 0.55em; }
+  .cap__line {
+    font-size: clamp(1.625rem, 1rem + 2.1vw, 3rem); font-weight: 600; line-height: 1.06;
+    letter-spacing: -0.022em; max-width: 26ch; margin-bottom: 22px;
+  }
+  @media (max-width: 720px) { .cap__item { grid-template-columns: 1fr; gap: 6px; } }
+
+  /* About */
+  .about { padding-block: 40px clamp(80px, 12vh, 140px); display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 5vw, 90px); }
+  .about__portrait { width: 100%; max-width: 420px; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 28px; filter: grayscale(1) contrast(1.05); }
+  .about__note { font-size: var(--t-lead); line-height: 1.35; max-width: 28ch; }
+  .facts { margin: 0; }
+  .facts div { display: grid; grid-template-columns: 9rem 1fr; gap: 18px; padding: 16px 0 18px; border-top: 1px solid var(--rule); }
+  .facts dt { color: var(--graphite); font-size: 0.9375rem; }
+  .facts dd { margin: 0; font-size: 1.125rem; line-height: 1.45; }
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+    .facts div { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  /* Path */
+  .path { padding-bottom: clamp(90px, 14vh, 160px); }
+  .path__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .path__list li { display: grid; grid-template-columns: 10rem 4fr 6fr; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .path__where { font-size: 1.25rem; font-weight: 560; letter-spacing: -0.01em; }
+  .path__what { color: var(--graphite); }
+  @media (max-width: 720px) { .path__list li { grid-template-columns: 1fr; gap: 2px; } }
+
+  /* Contact */
+  .contact { padding-block: clamp(90px, 16vh, 200px); }
+  .contact__big {
+    font-weight: 260; font-stretch: 125%; text-transform: uppercase;
+    font-size: clamp(2.5rem, 0.8rem + 6.4vw, 8.5rem); line-height: 0.9; letter-spacing: -0.025em;
+    max-width: 12ch; margin-bottom: 40px;
+  }
+  .contact__mail {
+    display: inline-block; font-size: clamp(1.125rem, 0.8rem + 1.4vw, 2rem); text-decoration: none;
+    border-bottom: 2px solid var(--signal); padding-bottom: 4px; margin-bottom: 40px; overflow-wrap: anywhere;
+  }
+  .contact__mail:hover { color: var(--signal); }
+  .contact__links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; padding: 13px 22px 14px; border-radius: 999px;
+    border: 1px solid var(--ink); text-decoration: none; font-size: 0.9375rem; transition: background-color 0.2s, color 0.2s;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn--solid { background: var(--signal); border-color: var(--signal); color: var(--paper); }
+  .btn--solid:hover { background: var(--ink); border-color: var(--ink); }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const root = document.documentElement;
+  const motionOn = () => !root.classList.contains('motion-off');
+
+  /* Statement fill */
+  const words = Array.from(document.querySelectorAll<HTMLElement>('[data-fill] span'));
+  ScrollTrigger.create({
+    trigger: '[data-fill]',
+    start: 'top 78%',
+    end: 'bottom 45%',
+    onUpdate: (st) => {
+      const n = Math.round(st.progress * words.length);
+      words.forEach((w, i) => w.classList.toggle('on', i < n));
+    },
+  });
+
+  /* Selected work: pinned on large screens */
+  const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]'));
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goto]'));
+  const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-bar]'));
+  const count = document.querySelector('[data-count]');
+  const n = slides.length;
+  let current = 0;
+  let pin: ScrollTrigger | null = null;
+
+  const setActive = (i: number) => {
+    if (i === current) return;
+    current = i;
+    slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    buttons.forEach((b, k) => b.classList.toggle('is-active', k === i));
+    if (count) count.textContent = String(i + 1).padStart(2, '0');
+  };
+
+  const mm = gsap.matchMedia();
+  const build = () => {
+    mm.revert();
+    pin = null;
+    slides.forEach((s, k) => s.classList.toggle('is-active', k === current));
+    if (!motionOn()) return;
+    mm.add('(min-width: 901px)', () => {
+      pin = ScrollTrigger.create({
+        trigger: '[data-work]',
+        pin: '[data-pin]',
+        start: 'top top',
+        end: () => `+=${window.innerHeight * (n - 0.3)}`,
+        onUpdate: (st) => {
+          const p = st.progress * n;
+          const i = Math.min(n - 1, Math.floor(p));
+          setActive(i);
+          bars.forEach((b, k) => (b.style.transform = `scaleX(${k < i ? 1 : k === i ? p - i : 0})`));
+        },
+      });
+      return () => { pin = null; };
+    });
+    ScrollTrigger.refresh();
+  };
+  build();
+  window.addEventListener('motionchange', build);
+
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const i = Number(b.dataset.goto);
+      if (!pin) { slides[i]?.scrollIntoView(); return; }
+      const y = pin.start + ((i + 0.5) / n) * (pin.end - pin.start);
+      const lenis = (window as any).__lenis?.();
+      if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+      else window.scrollTo({ top: y });
+    })
+  );
+
+  /* More work: preview follows the cursor */
+  const box = document.querySelector<HTMLElement>('[data-preview-box]');
+  const img = box?.querySelector('img');
+  let tx = 0, ty = 0, x = 0, y = 0, running = false;
+  const follow = () => {
+    x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+    if (box) box.style.left = `${x}px`, (box.style.top = `${y}px`);
+    if (running) requestAnimationFrame(follow);
+  };
+  document.querySelectorAll<HTMLAnchorElement>('.row').forEach((row) => {
+    row.addEventListener('pointerenter', (e) => {
+      const src = row.dataset.preview;
+      if (!src || !box || !img) return;
+      img.src = src;
+      tx = x = e.clientX + 190; ty = y = e.clientY;
+      box.classList.add('on');
+      if (!running) { running = true; follow(); }
+    });
+    row.addEventListener('pointermove', (e) => { tx = e.clientX + 190; ty = e.clientY; });
+    row.addEventListener('pointerleave', () => { box?.classList.remove('on'); running = false; });
+  });
+</script>

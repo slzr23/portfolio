@@ -1,0 +1,212 @@
+---
+// Hero background: a field of radio nodes. The cursor transmits; nodes light up when a wave reaches them
+// and link to their lit neighbours. A click is a push-to-talk burst that reaches the whole field.
+---
+<canvas class="sf" data-signal aria-hidden="true"></canvas>
+
+<style>
+  .sf { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+</style>
+
+<script>
+  type Node = { x: number; y: number; bx: number; by: number; e: number; ph: number };
+  type Wave = { x: number; y: number; r: number; max: number; speed: number; w: number; burst: boolean; hit: Set<number> };
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-signal]');
+  if (canvas) {
+    const ctx = canvas.getContext('2d')!;
+    const root = document.documentElement;
+    const css = getComputedStyle(root);
+    const INK = css.getPropertyValue('--ink').trim() || '#000';
+    const SIG = css.getPropertyValue('--signal').trim() || '#2e3bff';
+    const GRAPHITE = css.getPropertyValue('--graphite').trim() || '#5b5e58';
+
+    let W = 0, H = 0, dpr = 1;
+    let nodes: Node[] = [];
+    let waves: Wave[] = [];
+    let pointer = { x: -1, y: -1, inside: false, last: 0 };
+    let lastEmit = 0;
+    let auto = { t: Math.random() * 100 };
+    let raf = 0;
+    let visible = true;
+    let label: { x: number; y: number; t: number } | null = null;
+
+    const motionOn = () => !root.classList.contains('motion-off');
+
+    function layout() {
+      const rect = canvas!.getBoundingClientRect();
+      W = rect.width; H = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.round(W * dpr);
+      canvas!.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Jittered grid: looks like a deployed network, not random noise.
+      const step = Math.max(58, Math.min(96, Math.sqrt((W * H) / 110)));
+      nodes = [];
+      for (let y = step * 0.5; y < H; y += step) {
+        for (let x = step * 0.5; x < W; x += step) {
+          const jx = x + (Math.random() - 0.5) * step * 0.8;
+          const jy = y + (Math.random() - 0.5) * step * 0.8;
+          nodes.push({ x: jx, y: jy, bx: jx, by: jy, e: 0, ph: Math.random() * Math.PI * 2 });
+        }
+      }
+    }
+
+    function emit(x: number, y: number, burst = false) {
+      waves.push({
+        x, y, r: 0,
+        max: burst ? Math.hypot(W, H) : 300 + Math.random() * 120,
+        speed: burst ? 0.9 : 0.36,
+        w: burst ? 2 : 1,
+        burst,
+        hit: new Set(),
+      });
+      if (waves.length > 14) waves.shift();
+    }
+
+    function step(dt: number, now: number) {
+      // Drift
+      for (const n of nodes) {
+        n.ph += dt * 0.0004;
+        n.x = n.bx + Math.sin(n.ph) * 4;
+        n.y = n.by + Math.cos(n.ph * 0.8) * 4;
+        n.e = Math.max(0, n.e - dt * 0.0006);
+      }
+      // Auto transmitter when nobody is pointing
+      const idle = !pointer.inside || now - pointer.last > 2600;
+      if (idle) {
+        auto.t += dt * 0.00025;
+        const ax = W * (0.5 + 0.36 * Math.sin(auto.t * 1.3));
+        const ay = H * (0.5 + 0.32 * Math.sin(auto.t * 1.9 + 1));
+        if (now - lastEmit > 1100) { emit(ax, ay); lastEmit = now; }
+      } else if (now - lastEmit > 520) {
+        emit(pointer.x, pointer.y); lastEmit = now;
+      }
+      // Waves
+      for (const w of waves) {
+        w.r += dt * w.speed;
+        const band = w.burst ? 26 : 16;
+        nodes.forEach((n, i) => {
+          if (w.hit.has(i)) return;
+          const d = Math.hypot(n.x - w.x, n.y - w.y);
+          if (Math.abs(d - w.r) < band) {
+            w.hit.add(i);
+            const fall = w.burst ? 1 : Math.max(0, 1 - d / w.max);
+            n.e = Math.min(1, n.e + 0.35 + fall * 0.65);
+          }
+        });
+      }
+      waves = waves.filter((w) => w.r < w.max);
+    }
+
+    function draw(now: number) {
+      ctx.clearRect(0, 0, W, H);
+      // Rings
+      for (const w of waves) {
+        const life = 1 - w.r / w.max;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+        ctx.strokeStyle = SIG;
+        ctx.globalAlpha = (w.burst ? 0.55 : 0.32) * life * life;
+        ctx.lineWidth = w.w;
+        ctx.stroke();
+      }
+      // Links between lit neighbours
+      ctx.lineWidth = 1;
+      const lit = nodes.filter((n) => n.e > 0.05);
+      for (let i = 0; i < lit.length; i++) {
+        for (let j = i + 1; j < lit.length; j++) {
+          const a = lit[i], b = lit[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 150) {
+            ctx.globalAlpha = Math.min(a.e, b.e) * (1 - d / 150) * 0.9;
+            ctx.strokeStyle = SIG;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+      }
+      // Nodes
+      for (const n of nodes) {
+        const r = 1.6 + n.e * 2.6;
+        ctx.globalAlpha = 0.28 + n.e * 0.72;
+        ctx.fillStyle = n.e > 0.08 ? SIG : GRAPHITE;
+        ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // Push-to-talk label
+      if (label) {
+        const age = (now - label.t) / 1400;
+        if (age > 1) label = null;
+        else {
+          ctx.globalAlpha = 1 - age;
+          ctx.fillStyle = INK;
+          ctx.font = '12px "IBM Plex Mono", monospace';
+          ctx.fillText('Floor granted', label.x + 14, label.y - 12 - age * 10);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    let prev = performance.now();
+    function loop(now: number) {
+      const dt = Math.min(48, now - prev); prev = now;
+      step(dt, now);
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function still() {
+      // A single composed frame for reduced motion: a few frozen rings.
+      cancelAnimationFrame(raf);
+      waves = [];
+      const now = performance.now();
+      emit(W * 0.68, H * 0.42); waves[0].r = 120;
+      emit(W * 0.68, H * 0.42); waves[1].r = 260;
+      emit(W * 0.25, H * 0.7); waves[2].r = 170;
+      for (const w of waves) {
+        nodes.forEach((n) => {
+          const d = Math.hypot(n.x - w.x, n.y - w.y);
+          if (d < w.r + 10) n.e = Math.max(n.e, 1 - d / (w.r + 40));
+        });
+      }
+      draw(now);
+    }
+
+    function start() {
+      cancelAnimationFrame(raf);
+      if (!motionOn()) { still(); return; }
+      prev = performance.now();
+      if (visible) raf = requestAnimationFrame(loop);
+    }
+
+    layout();
+    start();
+
+    let rs = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rs);
+      rs = window.setTimeout(() => { layout(); start(); }, 150);
+    });
+    window.addEventListener('motionchange', start);
+
+    const host = canvas.parentElement!;
+    host.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      pointer = { x: e.clientX - r.left, y: e.clientY - r.top, inside: true, last: performance.now() };
+    });
+    host.addEventListener('pointerleave', () => (pointer.inside = false));
+    host.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('a, button')) return;
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      emit(x, y, true);
+      label = { x, y, t: performance.now() };
+      if (!motionOn()) draw(performance.now());
+    });
+
+    // Pause when the hero is off screen
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start(); else cancelAnimationFrame(raf);
+    }).observe(canvas);
+  }
+</script>

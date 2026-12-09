@@ -1,0 +1,48 @@
+---
+// MCPTT floor control (3GPP TS 24.380), simplified to one talk burst.
+const lanes = [
+  { x: 120, label: 'Client A', sub: 'presses the button' },
+  { x: 430, label: 'Floor control', sub: 'server' },
+  { x: 740, label: 'Client B', sub: 'listens' },
+];
+const msgs = [
+  { y: 150, from: 0, to: 1, text: 'Floor Request' },
+  { y: 200, from: 1, to: 0, text: 'Floor Granted' },
+  { y: 200, from: 1, to: 2, text: 'Floor Taken' },
+  { y: 370, from: 0, to: 1, text: 'Floor Release' },
+  { y: 420, from: 1, to: 0, text: 'Floor Idle' },
+  { y: 420, from: 1, to: 2, text: 'Floor Idle' },
+];
+---
+<svg class="dg" viewBox="0 0 860 480" role="img" aria-labelledby="fl-t">
+  <title id="fl-t">Client A requests the floor, the server grants it and tells client B the floor is taken; A talks; A releases and the floor becomes idle for everyone.</title>
+  <defs>
+    <marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fill-ink" /></marker>
+  </defs>
+  {lanes.map((l) => (
+    <g>
+      <rect class="box" x={l.x - 80} y="30" width="160" height="56" />
+      <text x={l.x} y="56" text-anchor="middle" class="t-lg">{l.label}</text>
+      <text x={l.x} y="74" text-anchor="middle" class="t-mute">{l.sub}</text>
+      <line class="life" x1={l.x} y1="86" x2={l.x} y2="460" />
+    </g>
+  ))}
+
+  {msgs.map((m) => {
+    const x1 = lanes[m.from].x;
+    const x2 = lanes[m.to].x;
+    const dir = Math.sign(x2 - x1);
+    const mid = (x1 + x2) / 2;
+    return (
+      <g>
+        <line class="ln" x1={x1 + dir * 4} y1={m.y} x2={x2 - dir * 6} y2={m.y} marker-end="url(#fl-a)" />
+        <text x={mid} y={m.y - 9} text-anchor="middle">{m.text}</text>
+      </g>
+    );
+  })}
+
+  <!-- Talk burst: voice flows from A through the server to B -->
+  <rect class="box-sig" x={lanes[0].x} y="250" width={lanes[2].x - lanes[0].x} height="70" opacity="0.14" />
+  <path class="ln-sig" d={`M${lanes[0].x} 285 ${Array.from({ length: 62 }).map((_, i) => `L${lanes[0].x + i * 10} ${285 + Math.sin(i * 0.9) * (6 + (i % 5) * 3)}`).join(' ')}`} />
+  <text x={lanes[1].x} y="342" text-anchor="middle" class="t-sig">A talks, everyone else hears</text>
+</svg>

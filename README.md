@@ -1,61 +1,57 @@
-# Portfolio — Jules GUILLAUME
+# Portfolio de Jules Guillaume
 
-Site portfolio personnel, responsive, disponible en français et en anglais.
-Développé en HTML, CSS et JavaScript, sans dépendance ni framework.
+Site perso, déployé sur [slzr.alwaysdata.net](https://slzr.alwaysdata.net).
+Site statique fait avec [Astro](https://astro.build), animations avec GSAP et Lenis, polices Archivo et IBM Plex Mono hébergées avec le site.
 
-![Aperçu desktop](./website-demo-image/desktop.png "Aperçu desktop")
-![Aperçu mobile](./website-demo-image/mobile.png "Aperçu mobile")
-
-## Contenu
-
-- **À propos** — présentation et domaines d'intervention
-- **CV** — parcours académique, expériences et compétences (CV téléchargeable en PDF)
-- **Portfolio** — projets personnels et scolaires
-- **Blog**
-- **Contact** — formulaire et coordonnées
-
-## Structure
-
-```
-index.html          Version anglaise
-index_fr.html       Version française
-assets/
-  css/style.css     Feuille de style
-  js/script.js      Navigation, filtres portfolio, modales
-  images/           Visuels, icônes et CV PDF
-```
-
-Le sélecteur `FR / EN` de la barre latérale bascule entre `index_fr.html` et `index.html`.
-
-## Lancer le site en local
-
-Aucune étape de build. Cloner le dépôt et ouvrir le fichier HTML :
+## Lancer en local
 
 ```bash
-git clone git@github.com:slzr23/portfolio.git
-cd portfolio
-xdg-open index_fr.html    # Linux — ou : open index_fr.html (macOS)
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # génère le site dans dist/
 ```
 
-Pour un rendu identique à la production (chemins relatifs, chargement des polices), servir le dossier via un serveur local :
+Il faut Node 20 ou plus récent.
+
+## Où modifier quoi
+
+| Je veux changer… | Fichier |
+| --- | --- |
+| Un projet (texte, chiffres, images, ordre) | `src/data/projects.ts` |
+| La page About, le parcours, les compétences, l'e-mail | `src/data/profile.ts` |
+| Le CV téléchargeable | `public/cv/Jules_Guillaume_CV.pdf` |
+| Les images | `public/img/<projet>/` (format WebP conseillé) |
+| Les couleurs et la typo | `src/styles/global.css` (variables en haut du fichier) |
+| Les schémas d'architecture | `src/components/diagrams/` |
+
+- Un projet avec `featured: true` apparaît dans la vitrine animée de l'accueil (6 maximum pour la barre d'index). Les autres vont dans « More work ».
+- Chaque projet a sa page `/work/<slug>/`, générée automatiquement.
+- Pour ajouter ta photo : mets-la dans `public/img/portrait.webp`, puis passe `portrait` à `'/img/portrait.webp'` dans `src/data/profile.ts`.
+- `scripts/prep_images.py` est le script qui a converti les images d'origine (dépôts GitHub, rapport PDF) en WebP. Il sert de référence, il n'est pas nécessaire au build.
+
+## Déployer sur alwaysdata
+
+### À la main (le plus simple)
 
 ```bash
-python3 -m http.server 8000
+npm run build
+rsync -avz --delete dist/ slzr@ssh-slzr.alwaysdata.net:www/
 ```
 
-Puis ouvrir <http://localhost:8000/index_fr.html>.
+Ou envoie le contenu de `dist/` dans `www/` avec un client SFTP (FileZilla : hôte `ssh-slzr.alwaysdata.net`, port 22).
+Vérifie dans l'admin alwaysdata (Web > Sites) que le site `slzr.alwaysdata.net` est de type « Fichiers statiques » ou « PHP » et pointe sur `/www/`.
 
-## Contact
+### Automatiquement à chaque push sur `main`
 
-- Email — [slzr.tech@gmail.com](mailto:slzr.tech@gmail.com)
-- LinkedIn — [jules-guillaume](https://www.linkedin.com/in/jules-guillaume-5b1b16242/)
-- GitHub — [@slzr23](https://github.com/slzr23)
+Le workflow `.github/workflows/deploy.yml` construit le site et l'envoie sur alwaysdata.
 
-## Crédits
+1. Crée une paire de clés : `ssh-keygen -t ed25519 -f alwaysdata_deploy -N ""`.
+2. Ajoute `alwaysdata_deploy.pub` dans l'admin alwaysdata, rubrique SSH (et active l'accès SSH par clé).
+3. Dans GitHub : Settings > Secrets and variables > Actions, crée le secret `ALWAYSDATA_SSH_KEY` avec le contenu de `alwaysdata_deploy`.
+4. Si ton compte ou ton dossier n'est pas `slzr` / `www/`, crée les variables `ALWAYSDATA_USER` et `ALWAYSDATA_PATH`.
 
-Basé sur le thème [vCard Personal Portfolio](https://github.com/codewithsadee/vcard-personal-portfolio)
-de [codewithsadee](https://github.com/codewithsadee), distribué sous licence MIT.
+Tant que le secret n'existe pas, le workflow construit le site sans rien envoyer.
 
-## Licence
+## Accessibilité
 
-Distribué sous licence MIT — voir [LICENSE.txt](./LICENSE.txt).
+Le bouton « Motion » en haut à droite coupe toutes les animations (et le choix est retenu). Si le système demande moins d'animations, le site démarre sans.
