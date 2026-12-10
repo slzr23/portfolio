@@ -95,15 +95,15 @@ const intro =
   <!-- What I do -->
   <section class="cap wrap" aria-labelledby="cap-title">
     <h2 id="cap-title" class="cap__title">What I work on</h2>
-    {capabilities.map((c) => (
-      <div class="cap__item">
-        <h3 class="cap__name">{c.name}</h3>
-        <div>
+    <div class="cap__grid">
+      {capabilities.map((c) => (
+        <div class="cap__item">
+          <h3 class="cap__name">{c.name}</h3>
           <p class="cap__line">{c.line}</p>
           <ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul>
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
   </section>
 
   <!-- About -->
@@ -303,18 +303,16 @@ const intro =
   .preview img { width: 100%; height: 100%; object-fit: cover; }
   @media (hover: none) { .preview { display: none; } }
 
-  /* Capabilities */
-  .cap { padding-block: clamp(90px, 14vh, 160px); }
-  .cap__item {
-    display: grid; grid-template-columns: minmax(160px, 3fr) 9fr; gap: 24px;
-    padding: 34px 0 40px; border-top: 1px solid var(--rule);
-  }
-  .cap__name { font-size: 0.9375rem; font-weight: 500; padding-top: 0.55em; }
+  /* Capabilities: four blocks in a 2 × 2 grid, one screen */
+  .cap { padding-block: clamp(70px, 11vh, 130px) clamp(40px, 6vh, 70px); }
+  .cap__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 64px); border-top: 1px solid var(--ink); }
+  .cap__item { padding: 24px 0 30px; border-bottom: 1px solid var(--rule); }
+  .cap__name { font-size: 0.9375rem; font-weight: 500; color: var(--graphite); margin-bottom: 12px; }
   .cap__line {
-    font-size: clamp(1.625rem, 1rem + 2.1vw, 3rem); font-weight: 600; line-height: 1.06;
-    letter-spacing: -0.022em; max-width: 26ch; margin-bottom: 22px;
+    font-size: clamp(1.25rem, 0.95rem + 0.85vw, 1.75rem); font-weight: 600; line-height: 1.15;
+    letter-spacing: -0.015em; max-width: 30ch; margin-bottom: 18px;
   }
-  @media (max-width: 720px) { .cap__item { grid-template-columns: 1fr; gap: 6px; } }
+  @media (max-width: 760px) { .cap__grid { grid-template-columns: 1fr; } }
 
   /* About */
   .about { padding-block: 40px clamp(80px, 12vh, 140px); display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 5vw, 90px); }
