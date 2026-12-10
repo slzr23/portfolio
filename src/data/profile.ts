@@ -1,6 +1,6 @@
 // Personal facts, from Jules' CV.
 
-export const email = 'jules.guillaume@etu.imt-nord-europe.fr';
+export const email = 'jules.guillaume.pro@gmail.com';
 
 // Set to '/img/portrait.webp' once the photo is added to public/img.
 export const portrait: string | null = null;
