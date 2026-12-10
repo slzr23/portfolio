@@ -24,7 +24,7 @@ Il faut Node 22.23.4 ou plus récent (exigence d'Astro). Avec nvm : `nvm install
 | Les couleurs et la typo | `src/styles/global.css` (variables en haut du fichier) |
 | Les schémas d'architecture | `src/components/diagrams/` |
 
-- Un projet avec `featured: true` apparaît dans la vitrine animée de l'accueil (6 maximum pour la barre d'index). Les autres vont dans « More work ».
+- Un projet avec `featured: true` apparaît dans « Selected work » sur l'accueil (6 tiennent sur un écran). Les autres vont dans « More work ».
 - Chaque projet a sa page `/work/<slug>/`, générée automatiquement.
 - Logos du parcours : `public/img/logos/<nom>.png`, en noir sur fond transparent (les versions complètes sont dans les fichiers `-full.png`).
 - Pour ajouter ta photo : mets-la dans `public/img/portrait.webp`, puis passe `portrait` à `'/img/portrait.webp'` dans `src/data/profile.ts`.

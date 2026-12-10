@@ -34,43 +34,43 @@ const intro =
     </p>
   </section>
 
-  <!-- Selected work -->
-  <section id="work" class="work" data-work aria-label="Selected work">
-    <div class="work__pin" data-pin>
-      <header class="work__head wrap">
-        <h2>Selected work</h2>
-        <span class="mono" aria-hidden="true"><span data-count>01</span> / {pad(featured.length)}</span>
-      </header>
-      <div class="work__stage wrap" data-stage>
+  <!-- Selected work: a list on the left, the hovered project's image on the right -->
+  <section id="work" class="work wrap" data-work aria-labelledby="work-title">
+    <header class="work__head">
+      <h2 id="work-title">Selected work</h2>
+    </header>
+    <div class="work__grid">
+      <ol class="work__list">
         {featured.map((p, i) => (
-          <article class:list={['slide', i === 0 && 'is-active']} data-slide={i} aria-labelledby={`slide-${p.slug}`}>
-            <div class="slide__text">
-              <h3 class="slide__title" id={`slide-${p.slug}`}>{p.title}</h3>
-              <p class="slide__meta"><span>{p.kind}</span><span class="mono">{p.year}</span></p>
-              <p class="slide__summary">{p.summary}</p>
-              {p.metric && (
-                <p class="slide__metric"><strong>{p.metric.value}</strong><span>{p.metric.label}</span></p>
-              )}
-              <a class="slide__cta link" href={`/work/${p.slug}/`}>Read the case study</a>
-            </div>
-            <a class:list={['slide__media', `panel--${p.coverPanel ?? 'paper'}`]} href={`/work/${p.slug}/`} tabindex="-1" aria-hidden="true">
-              <MediaBlock media={p.cover} eager={i < 2} showCaption={false} fill />
-              <span class="slide__scan"></span>
+          <li class:list={['item', i === 0 && 'is-active']} data-item={i}>
+            <a class="item__link" href={`/work/${p.slug}/`}>
+              <span class="item__num mono">{pad(i + 1)}</span>
+              <span class="item__title">{p.title}</span>
+              <span class="item__meta">{p.kind}<span class="mono">{p.year}</span></span>
             </a>
-          </article>
-        ))}
-      </div>
-      <ol class="work__index wrap" aria-label="Projects" style={`--n:${featured.length}`}>
-        {featured.map((p, i) => (
-          <li>
-            <button type="button" data-goto={i} class:list={[i === 0 && 'is-active']}>
-              <span class="bar"><span data-bar={i}></span></span>
-              <span class="mono">{pad(i + 1)}</span>
-              <span class="label">{p.title}</span>
-            </button>
+            <div class="item__more">
+              <div>
+                <a class:list={['item__media', `panel--${p.coverPanel ?? 'paper'}`]} href={`/work/${p.slug}/`} tabindex="-1" aria-hidden="true">
+                  <MediaBlock media={p.cover} showCaption={false} fill />
+                </a>
+                <p class="item__summary">{p.summary}</p>
+                {p.metric && (
+                  <p class="item__metric"><strong>{p.metric.value}</strong><span>{p.metric.label}</span></p>
+                )}
+                <a class="item__cta link" href={`/work/${p.slug}/`}>Read the case study</a>
+              </div>
+            </div>
           </li>
         ))}
       </ol>
+      <div class="work__stage" aria-hidden="true">
+        {featured.map((p, i) => (
+          <a class:list={['stage', `panel--${p.coverPanel ?? 'paper'}`, i === 0 && 'is-active']} data-stage={i} href={`/work/${p.slug}/`} tabindex="-1">
+            <MediaBlock media={p.cover} eager={i < 2} showCaption={false} fill />
+            <span class="stage__scan"></span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -215,97 +215,65 @@ const intro =
   .intro__text.is-static span { color: var(--ink); }
   :global(html.motion-off) .intro__text span { color: var(--ink); }
 
-  /* Work showcase */
-  .work { position: relative; }
-  .work__pin { height: 100svh; min-height: 640px; display: flex; flex-direction: column; padding-top: 78px; }
-  .work__head { display: flex; justify-content: space-between; align-items: baseline; }
+  /* Work */
+  .work { padding-top: clamp(40px, 8vh, 90px); }
+  .work__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
   .work__head h2 { font-size: 0.9375rem; font-weight: 500; }
-  .work__stage { position: relative; flex: 1; min-height: 0; margin-block: 16px; }
-  .slide {
-    position: absolute;
-    inset: 0 var(--gutter);
-    display: grid;
-    grid-template-columns: minmax(300px, 5fr) 7fr;
-    gap: clamp(24px, 4vw, 72px);
-    align-items: center;
-    visibility: hidden;
+  .work__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+  .work__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .item { border-bottom: 1px solid var(--rule); }
+  .item__link {
+    display: grid; grid-template-columns: 2.4rem 1fr; column-gap: 8px; row-gap: 6px;
+    padding: 14px 0 12px; text-decoration: none; color: var(--graphite);
+    transition: color 0.3s;
   }
-  .slide.is-active { visibility: visible; }
-  .slide__title {
-    font-weight: 300;
-    font-stretch: 125%;
-    text-transform: uppercase;
-    font-size: clamp(2rem, 0.6rem + 3.3vw, 4.5rem);
-    line-height: 0.94;
-    letter-spacing: -0.02em;
-    margin-bottom: 22px;
-    hyphens: manual;
+  .item__num { padding-top: 0.5em; font-size: 0.75rem; }
+  .item__title {
+    font-weight: 300; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.015em;
+    font-size: clamp(1.375rem, 0.8rem + 1.25vw, 2.125rem); line-height: 0.98;
+    color: color-mix(in srgb, var(--ink) 38%, var(--paper)); transition: color 0.3s;
   }
-  .slide__meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--graphite); font-size: 0.9375rem; margin-bottom: 18px; }
-  .slide__summary { font-size: 1.125rem; line-height: 1.5; max-width: 44ch; }
-  .slide__metric { display: flex; align-items: baseline; gap: 14px; margin: 26px 0; }
-  .slide__metric strong { font-size: clamp(2rem, 1.2rem + 2vw, 3.25rem); font-weight: 640; letter-spacing: -0.02em; color: var(--signal); line-height: 1; }
-  .slide__metric span { color: var(--graphite); max-width: 22ch; font-size: 0.9375rem; line-height: 1.35; }
-  .slide__cta { font-size: 0.9375rem; }
-  .slide__media {
-    position: relative;
-    display: block;
-    height: 100%;
-    max-height: calc(100svh - 230px);
-    overflow: hidden;
-  }
-  .slide__media :global(.dg) { max-height: 100%; }
+  .item__meta { grid-column: 2; display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.875rem; }
+  .item.is-active .item__title, .item__link:hover .item__title { color: var(--ink); }
+  .item.is-active .item__link { color: var(--ink); }
+  .item__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--ease); }
+  .item__more > div { overflow: hidden; padding-left: calc(2.4rem + 8px); }
+  .item.is-active .item__more { grid-template-rows: 1fr; }
+  .item__summary { font-size: 1rem; line-height: 1.5; max-width: 46ch; margin: 0 0 14px; opacity: 0; transition: opacity 0.4s; }
+  .item.is-active .item__summary { opacity: 1; transition-delay: 0.12s; }
+  .item__metric { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; opacity: 0; transition: opacity 0.4s; }
+  .item__cta { display: inline-block; font-size: 0.875rem; margin-bottom: 18px; opacity: 0; transition: opacity 0.4s; }
+  .item.is-active .item__cta { opacity: 1; transition-delay: 0.22s; }
+  .item.is-active .item__metric { opacity: 1; transition-delay: 0.18s; }
+  .item__metric strong { font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem); font-weight: 640; color: var(--signal); letter-spacing: -0.02em; line-height: 1; }
+  .item__metric span { color: var(--graphite); font-size: 0.875rem; max-width: 24ch; line-height: 1.35; }
+  .item__media { display: none; }
+
+  .work__stage { position: sticky; top: 90px; aspect-ratio: 7 / 6; max-height: calc(100svh - 120px); width: 100%; }
+  .stage { position: absolute; inset: 0; display: block; overflow: hidden; visibility: hidden; clip-path: inset(100% 0 0 0); z-index: 1; }
+  .stage.is-leaving { visibility: visible; clip-path: inset(0 0 0 0); z-index: 1; }
+  .stage.is-active { visibility: visible; clip-path: inset(0 0 0 0); z-index: 2; transition: clip-path 0.75s var(--ease); }
+  .stage :global(.mb) { transform: scale(1.04); transition: transform 1.1s var(--ease); }
+  .stage.is-active :global(.mb) { transform: none; }
+  .stage__scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--signal); opacity: 0; pointer-events: none; }
+  .stage.is-active.is-entering .stage__scan { animation: scan 0.75s var(--ease); }
+  @keyframes scan { 0% { top: 100%; opacity: 1; } 85% { opacity: 1; } 100% { top: 0; opacity: 0; } }
+
   .panel--paper :global(.mb__frame) { background: var(--paper-2); padding: clamp(18px, 3vw, 44px); }
   .panel--ink :global(.mb__frame) { background: var(--ink); padding: clamp(18px, 3vw, 44px); }
   .panel--none :global(.mb__frame) { padding: 0; background: var(--ink); }
 
-  /* Slide transitions */
-  .slide__text > * { opacity: 0; transform: translateY(24px); transition: opacity 0.5s var(--ease), transform 0.7s var(--ease); }
-  .slide.is-active .slide__text > * { opacity: 1; transform: none; }
-  .slide.is-active .slide__text > :nth-child(2) { transition-delay: 0.06s; }
-  .slide.is-active .slide__text > :nth-child(3) { transition-delay: 0.1s; }
-  .slide.is-active .slide__text > :nth-child(4) { transition-delay: 0.14s; }
-  .slide.is-active .slide__text > :nth-child(5) { transition-delay: 0.18s; }
-  .slide__media { clip-path: inset(100% 0 0 0); transition: clip-path 0.9s var(--ease); }
-  .slide.is-active .slide__media { clip-path: inset(0 0 0 0); }
-  .slide__scan {
-    position: absolute; left: 0; right: 0; top: 100%; height: 2px; background: var(--signal);
-    opacity: 0; pointer-events: none;
-  }
-  .slide__media :global(.mb) { will-change: transform; }
-
-  /* Pinned mode: GSAP drives every property from the scroll position */
-  .work.is-pinned .slide { visibility: visible; }
-  .work.is-pinned .slide__text > *,
-  .work.is-pinned .slide__media { transition: none; }
-
-  .work__index {
-    list-style: none; margin: 0; padding-bottom: 22px;
-    display: grid; grid-template-columns: repeat(var(--n, 6), 1fr); gap: 14px;
-  }
-  .work__index button {
-    width: 100%; background: none; border: 0; padding: 0; cursor: pointer; color: var(--graphite);
-    font: inherit; font-size: 0.8125rem; text-align: left; display: flex; flex-wrap: wrap; gap: 4px 10px;
-  }
-  .work__index button.is-active, .work__index button:hover { color: var(--ink); }
-  .work__index .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .bar { display: block; width: 100%; height: 1px; background: var(--rule); margin-bottom: 8px; position: relative; }
-  .bar span { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
-
-  /* Static layout: small screens, or motion turned off */
+  /* Small screens: every project open, with its image inline */
   @media (max-width: 900px) {
-    .work__pin { height: auto; min-height: 0; }
-    .work__stage { margin: 0; }
-    .slide { position: relative; inset: auto; visibility: visible; grid-template-columns: 1fr; padding-block: 36px 56px; border-bottom: 1px solid var(--rule); }
-    .slide__media { order: -1; height: auto; max-height: none; clip-path: none; aspect-ratio: 4 / 3; }
-    .slide__text > * { opacity: 1; transform: none; }
-    .slide__scan, .work__index { display: none; }
+    .work__grid { grid-template-columns: 1fr; }
+    .work__stage { display: none; }
+    .item__more { grid-template-rows: 1fr; }
+    .item__more > div { padding-left: 0; }
+    .item__summary, .item__metric, .item__cta { opacity: 1; }
+    .item__title { color: var(--ink); }
+    .item__link { color: var(--ink); }
+    .item__media { display: block; aspect-ratio: 4 / 3; margin-bottom: 18px; }
   }
-  :global(html.motion-off) .work__pin { height: auto; min-height: 0; }
-  :global(html.motion-off) .slide { position: relative; inset: auto; visibility: visible; padding-block: 48px; border-bottom: 1px solid var(--rule); }
-  :global(html.motion-off) .slide__media { clip-path: none; height: 62vh; }
-  :global(html.motion-off) .slide__text > * { opacity: 1; transform: none; }
-  :global(html.motion-off) .work__index { display: none; }
 
   /* More work */
   .more { padding-block: clamp(100px, 16vh, 180px) 40px; position: relative; }
@@ -403,38 +371,47 @@ const intro =
 
   const fill = document.querySelector<HTMLElement>('[data-fill]');
   const words = Array.from(document.querySelectorAll<HTMLElement>('[data-fill] span'));
-  const work = document.querySelector<HTMLElement>('[data-work]')!;
-  const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]'));
-  const texts = slides.map((s) => Array.from(s.querySelectorAll<HTMLElement>('.slide__text > *')));
-  const medias = slides.map((s) => s.querySelector<HTMLElement>('.slide__media')!);
-  const inners = medias.map((m) => m.querySelector<HTMLElement>('.mb')!);
-  const scans = slides.map((s) => s.querySelector<HTMLElement>('.slide__scan')!);
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goto]'));
-  const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-bar]'));
-  const count = document.querySelector('[data-count]');
-  const n = slides.length;
-  let current = 0;
-  let pin: ScrollTrigger | null = null;
-  let timeline: gsap.core.Timeline | null = null;
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-item]'));
+  const stages = Array.from(document.querySelectorAll<HTMLElement>('[data-stage]'));
+  let active = 0;
+  let hoverTimer = 0;
 
-  const setActive = (i: number) => {
-    if (i === current) return;
-    current = i;
-    slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
-    buttons.forEach((b, k) => b.classList.toggle('is-active', k === i));
-    if (count) count.textContent = String(i + 1).padStart(2, '0');
+  const show = (i: number) => {
+    if (i === active) return;
+    const prev = active;
+    active = i;
+    items.forEach((it, k) => it.classList.toggle('is-active', k === i));
+    stages.forEach((st, k) => {
+      st.classList.remove('is-leaving', 'is-entering');
+      if (k === prev) st.classList.add('is-leaving');
+      st.classList.toggle('is-active', k === i);
+    });
+    const next = stages[i];
+    // restart the wipe from the bottom
+    next.style.transition = 'none';
+    next.style.clipPath = 'inset(100% 0 0 0)';
+    void next.offsetWidth;
+    next.style.transition = '';
+    next.style.clipPath = '';
+    next.classList.add('is-entering');
   };
 
-  const mm = gsap.matchMedia();
+  items.forEach((it, i) => {
+    const link = it.querySelector('.item__link')!;
+    link.addEventListener('pointerenter', (e) => {
+      if ((e as PointerEvent).pointerType === 'touch') return;
+      clearTimeout(hoverTimer);
+      hoverTimer = window.setTimeout(() => show(i), 70);
+    });
+    link.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+    link.addEventListener('focus', () => show(i));
+  });
 
+  const mm = gsap.matchMedia();
   const build = () => {
     mm.revert();
-    pin = null;
-    timeline = null;
-    work.classList.remove('is-pinned');
     fill?.classList.toggle('is-static', !motionOn());
     if (!motionOn()) return;
-
     /* Statement: each word darkens continuously with the scroll */
     mm.add('(min-width: 0px)', () => {
       gsap.fromTo(
@@ -448,81 +425,10 @@ const intro =
         }
       );
     });
-
-    /* Selected work: one scrubbed timeline, slide k rests at time k */
-    mm.add('(min-width: 901px)', () => {
-      work.classList.add('is-pinned');
-      gsap.set(slides, { autoAlpha: 1 });
-      slides.forEach((_, i) => {
-        if (i === 0) return;
-        gsap.set(texts[i], { autoAlpha: 0, y: 60 });
-        gsap.set(medias[i], { clipPath: 'inset(100% 0% 0% 0%)' });
-      });
-      gsap.set(medias[0], { clipPath: 'inset(0% 0% 0% 0%)' });
-
-      const tl = gsap.timeline({ defaults: { ease: 'none' } });
-      for (let i = 0; i < n - 1; i++) {
-        const t = i + 0.3; // transition runs from i + 0.3 to i + 1
-        tl.addLabel(`s${i}`, i)
-          .to(texts[i], { autoAlpha: 0, y: -40, stagger: 0.02, duration: 0.22, ease: 'power1.in' }, t)
-          .to(medias[i], { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'power2.inOut' }, t)
-          .to(inners[i], { yPercent: -10, scale: 1.04, duration: 0.7 }, t)
-          .fromTo(medias[i + 1], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'power2.inOut' }, t)
-          .fromTo(inners[i + 1], { yPercent: 10, scale: 1.04 }, { yPercent: 0, scale: 1, duration: 0.7 }, t)
-          .fromTo(scans[i + 1], { top: '100%', autoAlpha: 1 }, { top: '0%', duration: 0.7, ease: 'power2.inOut' }, t)
-          .to(scans[i + 1], { autoAlpha: 0, duration: 0.08 }, t + 0.66)
-          .fromTo(texts[i + 1], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, stagger: 0.035, duration: 0.32, ease: 'power2.out' }, t + 0.36);
-      }
-      tl.addLabel(`s${n - 1}`, n - 1).to({}, { duration: 0.35 });
-      timeline = tl;
-
-      pin = ScrollTrigger.create({
-        trigger: work,
-        pin: '[data-pin]',
-        start: 'top top',
-        end: () => `+=${window.innerHeight * (n - 0.65) * 0.85}`,
-        animation: tl,
-        scrub: 0.9,
-        snap: {
-          snapTo: 'labels',
-          duration: { min: 0.3, max: 0.8 },
-          delay: 0.12,
-          ease: 'power2.inOut',
-        },
-        onUpdate: (st) => {
-          const time = st.progress * tl.duration();
-          setActive(Math.min(n - 1, Math.floor(time + 0.35)));
-          // A bar fills as its project slides in, and stays full once reached
-          bars.forEach((b, k) => {
-            const v = Math.max(0, Math.min(1, time - k + 1));
-            b.style.transform = `scaleX(${v})`;
-          });
-        },
-      });
-
-      return () => {
-        pin = null;
-        timeline = null;
-        work.classList.remove('is-pinned');
-      };
-    });
-
     ScrollTrigger.refresh();
   };
-
   build();
   window.addEventListener('motionchange', build);
-
-  buttons.forEach((b) =>
-    b.addEventListener('click', () => {
-      const i = Number(b.dataset.goto);
-      if (!pin || !timeline) { slides[i]?.scrollIntoView(); return; }
-      const y = pin.start + (i / timeline.duration()) * (pin.end - pin.start);
-      const lenis = (window as any).__lenis?.();
-      if (lenis) lenis.scrollTo(y, { duration: 1.4 });
-      else window.scrollTo({ top: y, behavior: 'smooth' });
-    })
-  );
 
   /* More work: preview follows the cursor */
   const box = document.querySelector<HTMLElement>('[data-preview-box]');
