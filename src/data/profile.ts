@@ -6,12 +6,10 @@ export const email = 'jules.guillaume@etu.imt-nord-europe.fr';
 export const portrait: string | null = null;
 
 export const about: { label: string; value: string }[] = [
-  { label: 'Now', value: 'Systems architect apprentice at Airbus Defence and Space, since September 2025.' },
   {
     label: 'Studying',
     value: 'Master of Engineering in computer science, networks and telecom at IMT Nord Europe, until 2028. Ranked 1st of my class in first year, GPA 3.83/4.',
   },
-  { label: 'Looking for', value: 'A 10 to 15 week AI or data internship outside France, summer 2027.' },
   { label: 'Languages', value: 'French (native), English (B2, TOEIC 895), Spanish (B2), Japanese (beginner).' },
   { label: 'Certificates', value: 'AWS Cloud Technical Essentials. Stanford Machine Learning: regression and classification.' },
   {
@@ -21,7 +19,7 @@ export const about: { label: string; value: string }[] = [
 ];
 
 export const path: { when: string; where: string; what: string }[] = [
-  { when: '2025 – now', where: 'Airbus Defence and Space', what: 'Systems architect apprentice, Public Safety and Security, Élancourt' },
+  { when: '2025 – now', where: 'Airbus Defence and Space', what: 'Systems architect and AI apprentice, Public Safety and Security, Élancourt' },
   { when: '2025 – 2028', where: 'IMT Nord Europe', what: 'Master of Engineering, work-study, Lille' },
   { when: '2025', where: 'Schneider Electric', what: 'Cloud security intern: AWS, Terraform, Palo Alto firewalls, Grenoble' },
   { when: '2023 – 2025', where: 'La Prépa des INP', what: 'Integrated engineering preparatory cycle, maths and science, Grenoble' },
@@ -36,7 +34,7 @@ export const capabilities: { name: string; line: string; tags: string[] }[] = [
   },
   {
     name: 'Systems and telecom',
-    line: 'At Airbus I work straight from the 3GPP standards and turn them into specifications, demonstrators and test tools.',
+    line: 'Mission-critical communications, from the 3GPP standards to specifications, demonstrators and test tools.',
     tags: ['3GPP MCX / MCPTT', 'SIP', 'PJSIP', 'SIPp', 'Technical specifications'],
   },
   {

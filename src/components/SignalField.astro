@@ -1,6 +1,6 @@
 ---
 // Hero background: a field of radio nodes. The cursor transmits; nodes light up when a wave reaches them
-// and link to their lit neighbours. A click is a push-to-talk burst that reaches the whole field.
+// and link to their lit neighbours. A click sends a wave across the whole field.
 ---
 <canvas class="sf" data-signal aria-hidden="true"></canvas>
 
@@ -17,7 +17,6 @@
     const ctx = canvas.getContext('2d')!;
     const root = document.documentElement;
     const css = getComputedStyle(root);
-    const INK = css.getPropertyValue('--ink').trim() || '#000';
     const SIG = css.getPropertyValue('--signal').trim() || '#2e3bff';
     const GRAPHITE = css.getPropertyValue('--graphite').trim() || '#5b5e58';
 
@@ -29,7 +28,6 @@
     let auto = { t: Math.random() * 100 };
     let raf = 0;
     let visible = true;
-    let label: { x: number; y: number; t: number } | null = null;
 
     const motionOn = () => !root.classList.contains('motion-off');
 
@@ -132,17 +130,6 @@
         ctx.fillStyle = n.e > 0.08 ? SIG : GRAPHITE;
         ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
       }
-      // Push-to-talk label
-      if (label) {
-        const age = (now - label.t) / 1400;
-        if (age > 1) label = null;
-        else {
-          ctx.globalAlpha = 1 - age;
-          ctx.fillStyle = INK;
-          ctx.font = '12px "IBM Plex Mono", monospace';
-          ctx.fillText('Floor granted', label.x + 14, label.y - 12 - age * 10);
-        }
-      }
       ctx.globalAlpha = 1;
     }
 
@@ -199,7 +186,6 @@
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
       emit(x, y, true);
-      label = { x, y, t: performance.now() };
       if (!motionOn()) draw(performance.now());
     });
 

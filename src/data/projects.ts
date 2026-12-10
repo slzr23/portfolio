@@ -5,7 +5,7 @@ export type Media =
   | { kind: 'img'; src: string; alt: string; caption?: string; fit?: 'cover' | 'contain'; tone?: 'paper' | 'dark' | 'none' }
   | { kind: 'diagram'; name: DiagramName; caption?: string };
 
-export type DiagramName = 'rag' | 'floor' | 'eldoria' | 'brain';
+export type DiagramName = 'eldoria' | 'brain';
 
 export interface Section {
   heading: string;
@@ -35,44 +35,6 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-  {
-    slug: 'architect-agents',
-    title: 'Architect agents',
-    kind: 'LLM agents grounded in 3GPP specifications',
-    year: '2025 – now',
-    role: 'Co-developer of the agents, reviewer of the RAG pipeline',
-    context: 'Airbus Defence and Space, Public Safety and Security',
-    team: 'Systems architecture team',
-    stack: ['LLM agents', 'RAG', 'Chunking & indexing', 'Retrieval evaluation', 'Regression testing'],
-    summary:
-      'Task-specific agents that draft technical specifications and answer engineering questions, grounded in a retrieval pipeline over the 3GPP specification corpus.',
-    cover: { kind: 'diagram', name: 'rag' },
-    coverPanel: 'paper',
-    note: 'This is an internal tool, so the visuals here are schematic and the details stay in the building. I am happy to walk through the approach in an interview.',
-    featured: true,
-    sections: [
-      {
-        heading: 'The problem',
-        body: [
-          'Systems architects working on mission-critical communications write specifications that have to follow the 3GPP standards to the letter. Those standards are long, heavily cross-referenced PDF documents, and finding the right clause takes time.',
-          'The goal: let architects ask questions about the standards and get first drafts of their own technical specifications, with every answer traceable to the source text.',
-        ],
-      },
-      {
-        heading: 'What I work on',
-        body: [
-          'I co-develop task-specific <strong>system architect agents</strong>: each one handles a precise job, such as drafting a section of a technical specification that an architect then completes, or answering an engineering question.',
-          'I also reviewed the <strong>retrieval-augmented generation pipeline</strong> end to end, from document chunking to indexing and retrieval, assessing the design choices, the retrieval quality trade-offs and the quality of the code.',
-        ],
-      },
-      {
-        heading: 'Keeping agents honest',
-        body: [
-          'An agent that answered well last week can quietly get worse when its prompt or tools change. The team measures the quality of the answers and runs regression tests, so a new version of an agent never loses a capability the previous one had.',
-        ],
-      },
-    ],
-  },
   {
     slug: 'pacte',
     title: 'PACTE',
@@ -332,36 +294,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: 'mcx-demonstrator',
-    title: 'MCX demonstrator',
-    kind: 'Mission-critical push-to-talk test tooling',
-    year: '2025 – now',
-    role: 'Developer',
-    context: 'Airbus Defence and Space, Public Safety and Security',
-    stack: ['SIP', 'PJSIP', 'SIPp', '3GPP MCPTT', 'HTTP/REST', 'MCP'],
-    summary:
-      'Interactive demonstrators and test tools for a 3GPP mission-critical communications platform, covering its HTTP/REST and SIP/MCPTT interfaces, used in customer presentations.',
-    cover: { kind: 'diagram', name: 'floor' },
-    coverPanel: 'paper',
-    note: 'Internal work: the diagram shows the public 3GPP floor control mechanism, not Airbus code.',
-    featured: false,
-    sections: [
-      {
-        heading: 'Speaking the protocol',
-        body: [
-          'Mission-critical push-to-talk is what police officers and firefighters use instead of walkie-talkies, over 4G and 5G networks. Only one person can talk at a time in a group, so a floor control server grants and releases the right to speak.',
-          'I build tools that exercise these interfaces, working directly from the 3GPP specifications on floor control and configuration management, and test them with SIPp and PJSIP.',
-        ],
-      },
-      {
-        heading: 'Choosing the engine',
-        body: [
-          'Before writing the demonstrator, I compared SIP stacks, wrote the comparison matrices and the proposal, and PJSIP was selected as its core engine. I also started turning a TETRA/MCX comparison module into an MCP server, so AI agents can query it directly.',
-        ],
-      },
-    ],
-  },
-  {
     slug: 'bacterix',
     title: 'Bacterix',
     kind: 'Bacterial growth simulator, award-winning',
@@ -375,7 +307,7 @@ export const projects: Project[] = [
     cover: { kind: 'img', src: '/img/bacterix/interface.webp', alt: 'Bacterix interface with growth curves and controls', fit: 'contain', tone: 'none' },
     coverPanel: 'paper',
     links: [{ label: 'Source on GitHub', href: 'https://github.com/StMa-Info-Tech/BACTERIX' }],
-    featured: false,
+    featured: true,
     sections: [
       {
         heading: 'The simulator',
