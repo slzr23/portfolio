@@ -26,6 +26,7 @@ Il faut Node 22.23.4 ou plus récent (exigence d'Astro). Avec nvm : `nvm install
 
 - Un projet avec `featured: true` apparaît dans la vitrine animée de l'accueil (6 maximum pour la barre d'index). Les autres vont dans « More work ».
 - Chaque projet a sa page `/work/<slug>/`, générée automatiquement.
+- Logos du parcours : dépose `airbus.svg`, `imt.svg`, `schneider.svg` et `inp.svg` dans `public/img/logos/` (SVG ou PNG transparent, idéalement version monochrome). Ils s'affichent en gris automatiquement ; tant qu'il n'y en a aucun, la colonne n'apparaît pas.
 - Pour ajouter ta photo : mets-la dans `public/img/portrait.webp`, puis passe `portrait` à `'/img/portrait.webp'` dans `src/data/profile.ts`.
 - `scripts/prep_images.py` est le script qui a converti les images d'origine (dépôts GitHub, rapport PDF) en WebP. Il sert de référence, il n'est pas nécessaire au build.
 
