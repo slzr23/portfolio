@@ -175,7 +175,7 @@ export const projects: Project[] = [
     kind: '3D rendering engine in Java',
     year: '2025',
     role: 'Developer',
-    context: 'IMT Nord Europe, object-oriented design course',
+    context: 'École Mines-Télécom (IMT Nord Europe), object-oriented design course',
     stack: ['Java', 'Maven', 'Multithreading', 'BVH', 'JavaDoc'],
     summary:
       'A rendering engine that turns text scene files into images: spheres, triangle meshes and planes, lit with shadows and recursive reflections, and sped up with a bounding volume hierarchy and multithreading.',
@@ -227,7 +227,7 @@ export const projects: Project[] = [
     kind: 'Gacha game on five microservices',
     year: '2026',
     role: 'Built the fight service, co-built summoning',
-    context: 'IMT Nord Europe, Web API & data course',
+    context: 'École Mines-Télécom (IMT Nord Europe), Web API & data course',
     team: 'Team of students',
     stack: ['Java 21', 'Spring Boot', 'MongoDB', 'Docker Compose', 'Prometheus', 'Grafana', 'React 19', 'Vite', 'Zustand'],
     summary:
@@ -331,7 +331,7 @@ export const projects: Project[] = [
     kind: 'Carbon credits on Ethereum',
     year: '2026',
     role: 'Sole author',
-    context: 'IMT Nord Europe, blockchain course',
+    context: 'École Mines-Télécom (IMT Nord Europe), blockchain course',
     stack: ['Solidity', 'OpenZeppelin', 'Ethers.js', 'MetaMask'],
     summary:
       'A company DAO where employees submit green actions, vote on each other’s proofs, and earn ECO tokens that the company buys back and burns to offset its footprint.',
