@@ -86,7 +86,7 @@ const home = (hash: string) => (onHome ? hash : `/${hash}`);
       let lenis: Lenis | null = null;
       const startLenis = () => {
         if (lenis || !motionOn()) return;
-        lenis = new Lenis({ lerp: 0.12 });
+        lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
         lenis.on('scroll', ScrollTrigger.update);
         gsap.ticker.add((t) => lenis?.raf(t * 1000));
         gsap.ticker.lagSmoothing(0);

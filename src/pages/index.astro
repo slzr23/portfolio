@@ -211,8 +211,8 @@ const intro =
     letter-spacing: -0.025em;
     margin: 0;
   }
-  .intro__text span { color: color-mix(in srgb, var(--ink) 18%, var(--paper)); transition: color 0.35s; }
-  .intro__text span.on { color: var(--ink); }
+  .intro__text span { color: color-mix(in srgb, var(--ink) 18%, var(--paper)); }
+  .intro__text.is-static span { color: var(--ink); }
   :global(html.motion-off) .intro__text span { color: var(--ink); }
 
   /* Work showcase */
@@ -269,15 +269,15 @@ const intro =
   .slide__media { clip-path: inset(100% 0 0 0); transition: clip-path 0.9s var(--ease); }
   .slide.is-active .slide__media { clip-path: inset(0 0 0 0); }
   .slide__scan {
-    position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--signal);
-    transform: translateY(100vh); opacity: 0;
+    position: absolute; left: 0; right: 0; top: 100%; height: 2px; background: var(--signal);
+    opacity: 0; pointer-events: none;
   }
-  .slide.is-active .slide__scan { animation: scan 0.9s var(--ease); }
-  @keyframes scan {
-    0% { transform: translateY(calc(100svh - 230px)); opacity: 1; }
-    90% { opacity: 1; }
-    100% { transform: translateY(0); opacity: 0; }
-  }
+  .slide__media :global(.mb) { will-change: transform; }
+
+  /* Pinned mode: GSAP drives every property from the scroll position */
+  .work.is-pinned .slide { visibility: visible; }
+  .work.is-pinned .slide__text > *,
+  .work.is-pinned .slide__media { transition: none; }
 
   .work__index {
     list-style: none; margin: 0; padding-bottom: 22px;
@@ -401,26 +401,21 @@ const intro =
   const root = document.documentElement;
   const motionOn = () => !root.classList.contains('motion-off');
 
-  /* Statement fill */
+  const fill = document.querySelector<HTMLElement>('[data-fill]');
   const words = Array.from(document.querySelectorAll<HTMLElement>('[data-fill] span'));
-  ScrollTrigger.create({
-    trigger: '[data-fill]',
-    start: 'top 78%',
-    end: 'bottom 45%',
-    onUpdate: (st) => {
-      const n = Math.round(st.progress * words.length);
-      words.forEach((w, i) => w.classList.toggle('on', i < n));
-    },
-  });
-
-  /* Selected work: pinned on large screens */
+  const work = document.querySelector<HTMLElement>('[data-work]')!;
   const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]'));
+  const texts = slides.map((s) => Array.from(s.querySelectorAll<HTMLElement>('.slide__text > *')));
+  const medias = slides.map((s) => s.querySelector<HTMLElement>('.slide__media')!);
+  const inners = medias.map((m) => m.querySelector<HTMLElement>('.mb')!);
+  const scans = slides.map((s) => s.querySelector<HTMLElement>('.slide__scan')!);
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goto]'));
   const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-bar]'));
   const count = document.querySelector('[data-count]');
   const n = slides.length;
   let current = 0;
   let pin: ScrollTrigger | null = null;
+  let timeline: gsap.core.Timeline | null = null;
 
   const setActive = (i: number) => {
     if (i === current) return;
@@ -431,39 +426,101 @@ const intro =
   };
 
   const mm = gsap.matchMedia();
+
   const build = () => {
     mm.revert();
     pin = null;
-    slides.forEach((s, k) => s.classList.toggle('is-active', k === current));
+    timeline = null;
+    work.classList.remove('is-pinned');
+    fill?.classList.toggle('is-static', !motionOn());
     if (!motionOn()) return;
+
+    /* Statement: each word darkens continuously with the scroll */
+    mm.add('(min-width: 0px)', () => {
+      gsap.fromTo(
+        words,
+        { color: 'rgb(189, 189, 185)' },
+        {
+          color: '#000',
+          ease: 'none',
+          stagger: 0.5,
+          scrollTrigger: { trigger: fill, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
+        }
+      );
+    });
+
+    /* Selected work: one scrubbed timeline, slide k rests at time k */
     mm.add('(min-width: 901px)', () => {
+      work.classList.add('is-pinned');
+      gsap.set(slides, { autoAlpha: 1 });
+      slides.forEach((_, i) => {
+        if (i === 0) return;
+        gsap.set(texts[i], { autoAlpha: 0, y: 60 });
+        gsap.set(medias[i], { clipPath: 'inset(100% 0% 0% 0%)' });
+      });
+      gsap.set(medias[0], { clipPath: 'inset(0% 0% 0% 0%)' });
+
+      const tl = gsap.timeline({ defaults: { ease: 'none' } });
+      for (let i = 0; i < n - 1; i++) {
+        const t = i + 0.3; // transition runs from i + 0.3 to i + 1
+        tl.addLabel(`s${i}`, i)
+          .to(texts[i], { autoAlpha: 0, y: -40, stagger: 0.02, duration: 0.22, ease: 'power1.in' }, t)
+          .to(medias[i], { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'power2.inOut' }, t)
+          .to(inners[i], { yPercent: -10, scale: 1.04, duration: 0.7 }, t)
+          .fromTo(medias[i + 1], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'power2.inOut' }, t)
+          .fromTo(inners[i + 1], { yPercent: 10, scale: 1.04 }, { yPercent: 0, scale: 1, duration: 0.7 }, t)
+          .fromTo(scans[i + 1], { top: '100%', autoAlpha: 1 }, { top: '0%', duration: 0.7, ease: 'power2.inOut' }, t)
+          .to(scans[i + 1], { autoAlpha: 0, duration: 0.08 }, t + 0.66)
+          .fromTo(texts[i + 1], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, stagger: 0.035, duration: 0.32, ease: 'power2.out' }, t + 0.36);
+      }
+      tl.addLabel(`s${n - 1}`, n - 1).to({}, { duration: 0.35 });
+      timeline = tl;
+
       pin = ScrollTrigger.create({
-        trigger: '[data-work]',
+        trigger: work,
         pin: '[data-pin]',
         start: 'top top',
-        end: () => `+=${window.innerHeight * (n - 0.3)}`,
+        end: () => `+=${window.innerHeight * (n - 0.65) * 0.85}`,
+        animation: tl,
+        scrub: 0.9,
+        snap: {
+          snapTo: 'labels',
+          duration: { min: 0.3, max: 0.8 },
+          delay: 0.12,
+          ease: 'power2.inOut',
+        },
         onUpdate: (st) => {
-          const p = st.progress * n;
-          const i = Math.min(n - 1, Math.floor(p));
-          setActive(i);
-          bars.forEach((b, k) => (b.style.transform = `scaleX(${k < i ? 1 : k === i ? p - i : 0})`));
+          const time = st.progress * tl.duration();
+          setActive(Math.min(n - 1, Math.floor(time + 0.35)));
+          // A bar fills as its project slides in, and stays full once reached
+          bars.forEach((b, k) => {
+            const v = Math.max(0, Math.min(1, time - k + 1));
+            b.style.transform = `scaleX(${v})`;
+          });
         },
       });
-      return () => { pin = null; };
+
+      return () => {
+        pin = null;
+        timeline = null;
+        work.classList.remove('is-pinned');
+      };
     });
+
     ScrollTrigger.refresh();
   };
+
   build();
   window.addEventListener('motionchange', build);
 
   buttons.forEach((b) =>
     b.addEventListener('click', () => {
       const i = Number(b.dataset.goto);
-      if (!pin) { slides[i]?.scrollIntoView(); return; }
-      const y = pin.start + ((i + 0.5) / n) * (pin.end - pin.start);
+      if (!pin || !timeline) { slides[i]?.scrollIntoView(); return; }
+      const y = pin.start + (i / timeline.duration()) * (pin.end - pin.start);
       const lenis = (window as any).__lenis?.();
-      if (lenis) lenis.scrollTo(y, { duration: 1.2 });
-      else window.scrollTo({ top: y });
+      if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
     })
   );
 
@@ -473,7 +530,7 @@ const intro =
   let tx = 0, ty = 0, x = 0, y = 0, running = false;
   const follow = () => {
     x += (tx - x) * 0.18; y += (ty - y) * 0.18;
-    if (box) box.style.left = `${x}px`, (box.style.top = `${y}px`);
+    if (box) { box.style.left = `${x}px`; box.style.top = `${y}px`; }
     if (running) requestAnimationFrame(follow);
   };
   document.querySelectorAll<HTMLAnchorElement>('.row').forEach((row) => {
