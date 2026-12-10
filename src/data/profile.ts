@@ -18,14 +18,6 @@ export const about: { label: string; value: string }[] = [
   },
 ];
 
-export const path: { when: string; where: string; what: string }[] = [
-  { when: '2025 – now', where: 'Airbus Defence and Space', what: 'Systems architect and AI apprentice, Public Safety and Security, Élancourt' },
-  { when: '2025 – 2028', where: 'IMT Nord Europe', what: 'Master of Engineering, work-study, Lille' },
-  { when: '2025', where: 'Schneider Electric', what: 'Cloud security intern: AWS, Terraform, Palo Alto firewalls, Grenoble' },
-  { when: '2023 – 2025', where: 'La Prépa des INP', what: 'Integrated engineering preparatory cycle, maths and science, Grenoble' },
-  { when: '2023', where: 'Académie des sciences', what: 'High-school scientific project prize for Bacterix, Paris' },
-];
-
 export const capabilities: { name: string; line: string; tags: string[] }[] = [
   {
     name: 'AI and data',
