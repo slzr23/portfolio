@@ -10,34 +10,15 @@ export const about: { label: string; value: string }[] = [
     label: 'Studying',
     value: 'Master of Engineering in computer science, networks and telecom at IMT Nord Europe, until 2028. Ranked 1st of my class in first year, GPA 3.83/4.',
   },
+  { label: 'AI and data', value: 'RAG, agentic workflows, PyTorch, scikit-learn, NumPy, SQL' },
+  { label: 'Telecom', value: '3GPP MCX / MCPTT, SIP, PJSIP, SIPp' },
+  { label: 'Product', value: 'React Native, React, Node.js, Firebase, Java, Spring Boot, Python, C++' },
+  { label: 'Cloud', value: 'AWS, Terraform, Docker, Prometheus, Grafana, Palo Alto' },
   { label: 'Languages', value: 'French (native), English (B2, TOEIC 895), Spanish (B2), Japanese (beginner).' },
   { label: 'Certificates', value: 'AWS Cloud Technical Essentials. Stanford Machine Learning: regression and classification.' },
   {
     label: 'Off screen',
     value: 'Vice-president of the IMT student union, founder of the sports office at La Prépa des INP. Half-marathon in 1:34, basketball, padel.',
-  },
-];
-
-export const capabilities: { name: string; line: string; tags: string[] }[] = [
-  {
-    name: 'AI and data',
-    line: 'Agents grounded in real documents, and the maths underneath: I have written neural networks without a framework.',
-    tags: ['RAG', 'Agentic workflows', 'Prompt engineering', 'Chunking & ingestion', 'PyTorch', 'scikit-learn', 'NumPy', 'SQL'],
-  },
-  {
-    name: 'Systems and telecom',
-    line: 'Mission-critical communications, from the 3GPP standards to specifications, demonstrators and test tools.',
-    tags: ['3GPP MCX / MCPTT', 'SIP', 'PJSIP', 'SIPp', 'Technical specifications'],
-  },
-  {
-    name: 'Product engineering',
-    line: 'I ship things people use, from a loyalty app on both stores to a game backend split into five services.',
-    tags: ['React Native', 'React', 'Node.js', 'Firebase', 'Java', 'Spring Boot', 'Python', 'C++'],
-  },
-  {
-    name: 'Cloud and DevOps',
-    line: 'Infrastructure as code, containers and monitoring, with a security internship behind it.',
-    tags: ['AWS', 'Terraform', 'Docker', 'Prometheus', 'Grafana', 'Palo Alto'],
   },
 ];
 

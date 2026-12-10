@@ -134,3 +134,5 @@ html.motion-off *, html.motion-off *::before, html.motion-off *::after {
 .dg .life { stroke: var(--rule); stroke-width: 1; }
 .dg .fill-ink { fill: var(--ink); }
 .dg .fill-sig { fill: var(--signal); }
+
+section[id] { scroll-margin-top: 72px; }
