@@ -11,7 +11,7 @@ npm run dev      # http://localhost:4321
 npm run build    # génère le site dans dist/
 ```
 
-Il faut Node 20 ou plus récent.
+Il faut Node 22.23.4 ou plus récent (exigence d'Astro). Avec nvm : `nvm install 22 && nvm use`.
 
 ## Où modifier quoi
 
