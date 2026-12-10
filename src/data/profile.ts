@@ -44,8 +44,8 @@ export const capabilities: { name: string; line: string; tags: string[] }[] = [
 // Education and work only, most recent first. Drop a logo file at the given path to show it;
 // rows without a file simply show no logo.
 export const path: { when: string; where: string; what: string; logo: string }[] = [
-  { when: '2025 – now', where: 'Airbus Defence and Space', what: 'Systems architect and AI apprentice, Public Safety and Security, Élancourt', logo: '/img/logos/airbus.svg' },
-  { when: '2025 – 2028', where: 'IMT Nord Europe', what: 'Master of Engineering in computer science, networks and telecom, work-study, Lille', logo: '/img/logos/imt.svg' },
-  { when: '2025', where: 'Schneider Electric', what: 'Cloud security intern: AWS, Terraform, Palo Alto firewalls, Grenoble', logo: '/img/logos/schneider.svg' },
-  { when: '2023 – 2025', where: 'La Prépa des INP', what: 'Integrated engineering preparatory cycle, maths and science, Grenoble', logo: '/img/logos/inp.svg' },
+  { when: '2025 – now', where: 'Airbus Defence and Space', what: 'Systems architect and AI apprentice, Public Safety and Security, Élancourt', logo: '/img/logos/airbus.png' },
+  { when: '2025 – 2028', where: 'IMT Nord Europe', what: 'Master of Engineering in computer science, networks and telecom, work-study, Lille', logo: '/img/logos/imt.png' },
+  { when: '2025', where: 'Schneider Electric', what: 'Cloud security intern: AWS, Terraform, Palo Alto firewalls, Grenoble', logo: '/img/logos/schneider.png' },
+  { when: '2023 – 2025', where: 'La Prépa des INP', what: 'Integrated engineering preparatory cycle, maths and science, Grenoble', logo: '/img/logos/inp.png' },
 ];
